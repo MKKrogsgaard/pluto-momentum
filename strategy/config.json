@@ -1,0 +1,17 @@
+{
+  "strategy": "B: momentum top-10 with S&P 500 12-month filter",
+  "n_holdings": 10,
+  "lookback_months": 12,
+  "skip_months": 1,
+  "filter": "SPY 12-month total return > 0, else 100% cash",
+  "portfolio_id": "1|22a59434-00d1-70f3-9bbc-7d87ce5e73c7",
+  "currency": "USD",
+  "min_trade_usd": 10.0,
+  "cash_buffer_usd": 1.0,
+  "trim_share_decimals": 4,
+  "price_check_tolerance_same_day": 0.10,
+  "price_check_tolerance_late": 0.20,
+  "free_volume_dkk": 20000,
+  "start_month": "2026-11",
+  "last_day_of_month_for_followups": 6
+}

@@ -1,0 +1,606 @@
+{
+ "description": "Frozen universe for strategy B: the 100 S&P 100 stocks used in the Nov 2026 backtest (BK excluded: no Yahoo data). Changing this list is a strategy change.",
+ "benchmark": "SPY",
+ "stocks": [
+  {
+   "yahoo": "AAPL",
+   "pluto_ticker": "AAPL",
+   "exchange": "NASDAQ",
+   "asset_id": "dca8f016-ce8e-42e1-878c-a3bf5927a375"
+  },
+  {
+   "yahoo": "ABBV",
+   "pluto_ticker": "ABBV",
+   "exchange": "NYSE",
+   "asset_id": "fc4a280d-1214-4b02-bcc2-e59cbd549039"
+  },
+  {
+   "yahoo": "ABT",
+   "pluto_ticker": "ABT",
+   "exchange": "NYSE",
+   "asset_id": "15f0262e-a984-4f79-abdf-b65813e34588"
+  },
+  {
+   "yahoo": "ACN",
+   "pluto_ticker": "ACN",
+   "exchange": "NYSE",
+   "asset_id": "794bbce0-8771-435d-9c26-b121e0b3275c"
+  },
+  {
+   "yahoo": "ADBE",
+   "pluto_ticker": "ADBE",
+   "exchange": "NASDAQ",
+   "asset_id": "50bcd5e9-4635-448b-b58e-31478815b2a6"
+  },
+  {
+   "yahoo": "AIG",
+   "pluto_ticker": "AIG",
+   "exchange": "NYSE",
+   "asset_id": "e3a14b7b-e66d-4e17-8f0e-c6f70c007189"
+  },
+  {
+   "yahoo": "AMD",
+   "pluto_ticker": "AMD",
+   "exchange": "NASDAQ",
+   "asset_id": "47793abc-25a9-44fc-9d02-cc5ee64c4d77"
+  },
+  {
+   "yahoo": "AMGN",
+   "pluto_ticker": "AMGN",
+   "exchange": "NASDAQ",
+   "asset_id": "f1211929-cb4b-4330-9798-1e74938deddb"
+  },
+  {
+   "yahoo": "AMT",
+   "pluto_ticker": "AMT",
+   "exchange": "NYSE",
+   "asset_id": "66239444-00f2-4855-8ae8-d4cd57affb2f"
+  },
+  {
+   "yahoo": "AMZN",
+   "pluto_ticker": "AMZN",
+   "exchange": "NASDAQ",
+   "asset_id": "6258170f-cd67-47e6-b439-85b2d22dae5e"
+  },
+  {
+   "yahoo": "AVGO",
+   "pluto_ticker": "AVGO",
+   "exchange": "NASDAQ",
+   "asset_id": "91278174-eb2d-4758-9954-1fc3b80f553f"
+  },
+  {
+   "yahoo": "AXP",
+   "pluto_ticker": "AXP",
+   "exchange": "NYSE",
+   "asset_id": "fae62f19-2255-41b6-afb0-075e6018a8f9"
+  },
+  {
+   "yahoo": "BA",
+   "pluto_ticker": "BA",
+   "exchange": "NYSE",
+   "asset_id": "77f43b9f-6f92-44fd-91ab-98f0b7acc39c"
+  },
+  {
+   "yahoo": "BAC",
+   "pluto_ticker": "BAC",
+   "exchange": "NYSE",
+   "asset_id": "9ff1c6b8-9aba-4d2d-982e-8fdb934457e8"
+  },
+  {
+   "yahoo": "BKNG",
+   "pluto_ticker": "BKNG",
+   "exchange": "NASDAQ",
+   "asset_id": "d5583360-932d-40c0-b35e-69ba2cb227f9"
+  },
+  {
+   "yahoo": "BLK",
+   "pluto_ticker": "BLK",
+   "exchange": "NYSE",
+   "asset_id": "92f75edd-65d4-49f4-be63-507f25c9a51e"
+  },
+  {
+   "yahoo": "BMY",
+   "pluto_ticker": "BMY",
+   "exchange": "NYSE",
+   "asset_id": "b2deec41-d04f-44c2-a848-f16d1938e1ad"
+  },
+  {
+   "yahoo": "BRK-B",
+   "pluto_ticker": "BRK.B",
+   "exchange": "NYSE",
+   "asset_id": "c90f3f92-4d43-414d-9d71-2356ef0ad209"
+  },
+  {
+   "yahoo": "C",
+   "pluto_ticker": "C",
+   "exchange": "NYSE",
+   "asset_id": "e6d5a29e-8dbd-4d19-ba8f-a0bb76e7aa59"
+  },
+  {
+   "yahoo": "CAT",
+   "pluto_ticker": "CAT",
+   "exchange": "NYSE",
+   "asset_id": "5ddad72c-88a4-4230-85cc-bd4c0bf788ba"
+  },
+  {
+   "yahoo": "CHTR",
+   "pluto_ticker": "CHTR",
+   "exchange": "NASDAQ",
+   "asset_id": "56289698-38e2-4394-a091-3fe5369b81ad"
+  },
+  {
+   "yahoo": "CL",
+   "pluto_ticker": "CL",
+   "exchange": "NYSE",
+   "asset_id": "c98020a3-f952-4221-a937-2f3f09903fad"
+  },
+  {
+   "yahoo": "CMCSA",
+   "pluto_ticker": "CMCSA",
+   "exchange": "NASDAQ",
+   "asset_id": "906ed2e7-ff54-4f7a-8fe1-d6fa2baa84aa"
+  },
+  {
+   "yahoo": "COF",
+   "pluto_ticker": "COF",
+   "exchange": "NYSE",
+   "asset_id": "0ed05034-b1c8-4808-a327-f62ee24a77ba"
+  },
+  {
+   "yahoo": "COP",
+   "pluto_ticker": "COP",
+   "exchange": "NYSE",
+   "asset_id": "e34f7b6f-b0ae-4e2b-a07f-9129d142bfb7"
+  },
+  {
+   "yahoo": "COST",
+   "pluto_ticker": "COST",
+   "exchange": "NASDAQ",
+   "asset_id": "868cb913-03e1-4389-89df-e05fdf42f133"
+  },
+  {
+   "yahoo": "CRM",
+   "pluto_ticker": "CRM",
+   "exchange": "NYSE",
+   "asset_id": "56d555b8-1e26-4772-ab8f-f6bbd97ea6d0"
+  },
+  {
+   "yahoo": "CSCO",
+   "pluto_ticker": "CSCO",
+   "exchange": "NASDAQ",
+   "asset_id": "7492332d-717d-45c1-8d73-e53b6d035ec7"
+  },
+  {
+   "yahoo": "CVS",
+   "pluto_ticker": "CVS",
+   "exchange": "NYSE",
+   "asset_id": "ca267a0b-8c79-4b61-853f-4dafaf92c848"
+  },
+  {
+   "yahoo": "CVX",
+   "pluto_ticker": "CVX",
+   "exchange": "NYSE",
+   "asset_id": "94a131c4-edc5-4a00-8045-2fb956e43fc3"
+  },
+  {
+   "yahoo": "DE",
+   "pluto_ticker": "DE",
+   "exchange": "NYSE",
+   "asset_id": "5cf2db46-d4fd-41ce-b858-c80bca545fab"
+  },
+  {
+   "yahoo": "DHR",
+   "pluto_ticker": "DHR",
+   "exchange": "NYSE",
+   "asset_id": "9cecc08d-1d2c-460c-8387-4261a04eaf40"
+  },
+  {
+   "yahoo": "DIS",
+   "pluto_ticker": "DIS",
+   "exchange": "NYSE",
+   "asset_id": "a89e7134-9e63-4525-b389-db2a0ccbdb65"
+  },
+  {
+   "yahoo": "DUK",
+   "pluto_ticker": "DUK",
+   "exchange": "NYSE",
+   "asset_id": "f6ea9ba9-2b8c-41ca-850f-d7b410105646"
+  },
+  {
+   "yahoo": "EMR",
+   "pluto_ticker": "EMR",
+   "exchange": "NYSE",
+   "asset_id": "43685528-143e-4249-9653-221f669c08fc"
+  },
+  {
+   "yahoo": "FDX",
+   "pluto_ticker": "FDX",
+   "exchange": "NYSE",
+   "asset_id": "0cf29830-3815-43f2-b749-6d8968e305ce"
+  },
+  {
+   "yahoo": "GD",
+   "pluto_ticker": "GD",
+   "exchange": "NYSE",
+   "asset_id": "13e2cd89-f9e7-42f1-afa7-1cb7f8691c63"
+  },
+  {
+   "yahoo": "GE",
+   "pluto_ticker": "GE",
+   "exchange": "NYSE",
+   "asset_id": "f0162ffe-a874-4601-97d7-0ddbddee87b4"
+  },
+  {
+   "yahoo": "GILD",
+   "pluto_ticker": "GILD",
+   "exchange": "NASDAQ",
+   "asset_id": "d34def79-ceae-4e4a-9e69-2801696916ed"
+  },
+  {
+   "yahoo": "GM",
+   "pluto_ticker": "GM",
+   "exchange": "NASDAQ",
+   "asset_id": "9a0e962d-7c23-4553-bc0f-07609cb30b9a"
+  },
+  {
+   "yahoo": "GOOGL",
+   "pluto_ticker": "GOOGL",
+   "exchange": "NASDAQ",
+   "asset_id": "3485b707-a117-424a-9420-dc421791e509"
+  },
+  {
+   "yahoo": "GS",
+   "pluto_ticker": "GS",
+   "exchange": "NYSE",
+   "asset_id": "9ed7161d-aba8-4c60-aded-f83919ab3c66"
+  },
+  {
+   "yahoo": "HD",
+   "pluto_ticker": "HD",
+   "exchange": "NYSE",
+   "asset_id": "332be837-b5cb-41fa-ac06-6825680d8ff4"
+  },
+  {
+   "yahoo": "HON",
+   "pluto_ticker": "HON",
+   "exchange": "NASDAQ",
+   "asset_id": "6f3b47e0-f6d4-4f01-b73c-26231f464377"
+  },
+  {
+   "yahoo": "IBM",
+   "pluto_ticker": "IBM",
+   "exchange": "NYSE",
+   "asset_id": "c797b6f5-5ac1-4eaa-9d42-480f520d0d4e"
+  },
+  {
+   "yahoo": "INTC",
+   "pluto_ticker": "INTC",
+   "exchange": "NASDAQ",
+   "asset_id": "3dec2fca-d495-4857-8804-599f6c2688b6"
+  },
+  {
+   "yahoo": "INTU",
+   "pluto_ticker": "INTU",
+   "exchange": "NASDAQ",
+   "asset_id": "0313a27c-2c10-49c4-9e9b-3c3dc2caf128"
+  },
+  {
+   "yahoo": "ISRG",
+   "pluto_ticker": "ISRG",
+   "exchange": "NASDAQ",
+   "asset_id": "bf8b49d4-71b3-4289-a218-0999d788abfe"
+  },
+  {
+   "yahoo": "JNJ",
+   "pluto_ticker": "JNJ",
+   "exchange": "NYSE",
+   "asset_id": "860c1729-8f3f-4b35-9643-5e6e590f7e60"
+  },
+  {
+   "yahoo": "JPM",
+   "pluto_ticker": "JPM",
+   "exchange": "NYSE",
+   "asset_id": "977010ef-46aa-4018-851a-1ea3924952b3"
+  },
+  {
+   "yahoo": "KO",
+   "pluto_ticker": "KO",
+   "exchange": "NYSE",
+   "asset_id": "6e49fc3d-be30-4790-ac25-c3c03595d856"
+  },
+  {
+   "yahoo": "LIN",
+   "pluto_ticker": "LIN",
+   "exchange": "NASDAQ",
+   "asset_id": "6fa5d800-449f-4454-a9f0-5f1f0ebf77a6"
+  },
+  {
+   "yahoo": "LLY",
+   "pluto_ticker": "LLY",
+   "exchange": "NYSE",
+   "asset_id": "2b6d8932-4c2c-4577-9f59-e31d83f35f1e"
+  },
+  {
+   "yahoo": "LMT",
+   "pluto_ticker": "LMT",
+   "exchange": "NYSE",
+   "asset_id": "3a13aa17-c33d-455e-993d-bf6e604b09dd"
+  },
+  {
+   "yahoo": "LOW",
+   "pluto_ticker": "LOW",
+   "exchange": "NYSE",
+   "asset_id": "561ca370-24e3-4564-9f95-8e54ece69dc8"
+  },
+  {
+   "yahoo": "MA",
+   "pluto_ticker": "MA",
+   "exchange": "NYSE",
+   "asset_id": "d99ce5a5-c809-4729-b33d-e5f480b7765c"
+  },
+  {
+   "yahoo": "MCD",
+   "pluto_ticker": "MCD",
+   "exchange": "NYSE",
+   "asset_id": "43eca7e9-96a6-4628-8cea-b4b4f9295686"
+  },
+  {
+   "yahoo": "MDLZ",
+   "pluto_ticker": "MDLZ",
+   "exchange": "NASDAQ",
+   "asset_id": "f785cc49-901d-420e-8869-0f7c12d01c23"
+  },
+  {
+   "yahoo": "MDT",
+   "pluto_ticker": "MDT",
+   "exchange": "NYSE",
+   "asset_id": "fa05dfa0-42c5-4fd1-aeda-ab0bb6f643cb"
+  },
+  {
+   "yahoo": "MET",
+   "pluto_ticker": "MET",
+   "exchange": "NYSE",
+   "asset_id": "a18a29f3-3bc5-4338-9d88-e969c6eb3da7"
+  },
+  {
+   "yahoo": "META",
+   "pluto_ticker": "META",
+   "exchange": "NASDAQ",
+   "asset_id": "70f29738-8fc2-49e2-93f2-dfbedc0bc407"
+  },
+  {
+   "yahoo": "MMM",
+   "pluto_ticker": "MMM",
+   "exchange": "NYSE",
+   "asset_id": "943b5ce0-7784-4856-97ee-cc945d7717e0"
+  },
+  {
+   "yahoo": "MO",
+   "pluto_ticker": "MO",
+   "exchange": "NYSE",
+   "asset_id": "05f459ce-4124-43b1-ab17-463169f95272"
+  },
+  {
+   "yahoo": "MRK",
+   "pluto_ticker": "MRK",
+   "exchange": "NYSE",
+   "asset_id": "ac133793-8517-4129-abd5-f47477446247"
+  },
+  {
+   "yahoo": "MS",
+   "pluto_ticker": "MS",
+   "exchange": "NYSE",
+   "asset_id": "14f00488-3d0e-48e4-ac9b-f8bc1641c12f"
+  },
+  {
+   "yahoo": "MSFT",
+   "pluto_ticker": "MSFT",
+   "exchange": "NASDAQ",
+   "asset_id": "0b63248f-4b71-4930-9b0f-d3ccecdbeab5"
+  },
+  {
+   "yahoo": "NEE",
+   "pluto_ticker": "NEE",
+   "exchange": "NYSE",
+   "asset_id": "707f90de-163e-4701-9da9-f4844c71e993"
+  },
+  {
+   "yahoo": "NFLX",
+   "pluto_ticker": "NFLX",
+   "exchange": "NASDAQ",
+   "asset_id": "86c9b4d7-c545-4210-beed-a98ea23b9a6b"
+  },
+  {
+   "yahoo": "NKE",
+   "pluto_ticker": "NKE",
+   "exchange": "NYSE",
+   "asset_id": "673d9de6-e838-4bc4-a119-031b75263e17"
+  },
+  {
+   "yahoo": "NOW",
+   "pluto_ticker": "NOW",
+   "exchange": "NYSE",
+   "asset_id": "219efac4-f5de-46a4-a6bc-cc6d68c8b787"
+  },
+  {
+   "yahoo": "NVDA",
+   "pluto_ticker": "NVDA",
+   "exchange": "NASDAQ",
+   "asset_id": "0893490b-f9ab-4596-9575-17ddd6b39101"
+  },
+  {
+   "yahoo": "ORCL",
+   "pluto_ticker": "ORCL",
+   "exchange": "NYSE",
+   "asset_id": "d3def653-6b22-4de2-95bb-820d059087f2"
+  },
+  {
+   "yahoo": "PEP",
+   "pluto_ticker": "PEP",
+   "exchange": "NASDAQ",
+   "asset_id": "94c842d7-07d2-4609-989e-c80d9698ed9f"
+  },
+  {
+   "yahoo": "PFE",
+   "pluto_ticker": "PFE",
+   "exchange": "NYSE",
+   "asset_id": "7c6f7d7f-50f1-4f39-ae3d-d92b0f388567"
+  },
+  {
+   "yahoo": "PG",
+   "pluto_ticker": "PG",
+   "exchange": "NYSE",
+   "asset_id": "5d9ab8d6-030c-4cde-b919-3f48f3ae36af"
+  },
+  {
+   "yahoo": "PLTR",
+   "pluto_ticker": "PLTR",
+   "exchange": "NASDAQ",
+   "asset_id": "98d4b11d-dd5f-47fd-83e5-f889e2d4dcd2"
+  },
+  {
+   "yahoo": "PM",
+   "pluto_ticker": "PM",
+   "exchange": "NYSE",
+   "asset_id": "7707ccfd-d826-4baf-a889-fd03aa1d5ad8"
+  },
+  {
+   "yahoo": "PYPL",
+   "pluto_ticker": "PYPL",
+   "exchange": "NASDAQ",
+   "asset_id": "b3f53d01-2a7a-498d-9eb7-4ea35732cc97"
+  },
+  {
+   "yahoo": "QCOM",
+   "pluto_ticker": "QCOM",
+   "exchange": "NASDAQ",
+   "asset_id": "1fe2b7b2-c9b3-4210-b70d-fbde288313ff"
+  },
+  {
+   "yahoo": "RTX",
+   "pluto_ticker": "RTX",
+   "exchange": "NYSE",
+   "asset_id": "e8dfe44d-df44-4d91-9ba8-c6fb54123399"
+  },
+  {
+   "yahoo": "SBUX",
+   "pluto_ticker": "SBUX",
+   "exchange": "NASDAQ",
+   "asset_id": "5ddea03d-d92d-4c22-b4d8-428f2fa91a1f"
+  },
+  {
+   "yahoo": "SCHW",
+   "pluto_ticker": "SCHW",
+   "exchange": "NYSE",
+   "asset_id": "38dfdd0e-6bcf-4dfe-a511-7b11d96180a4"
+  },
+  {
+   "yahoo": "SO",
+   "pluto_ticker": "SO",
+   "exchange": "NYSE",
+   "asset_id": "cf4a7efa-95d8-4b9e-8b27-a65d004b0e95"
+  },
+  {
+   "yahoo": "SPG",
+   "pluto_ticker": "SPG",
+   "exchange": "NYSE",
+   "asset_id": "968ec09d-6341-4caa-ab73-cc4cfd0a6754"
+  },
+  {
+   "yahoo": "T",
+   "pluto_ticker": "T",
+   "exchange": "NYSE",
+   "asset_id": "2bc28716-e834-4ef3-90e1-ace80295508e"
+  },
+  {
+   "yahoo": "TGT",
+   "pluto_ticker": "TGT",
+   "exchange": "NYSE",
+   "asset_id": "6d3e6998-6e70-4998-81d0-c8feaf9f2df6"
+  },
+  {
+   "yahoo": "TMO",
+   "pluto_ticker": "TMO",
+   "exchange": "NYSE",
+   "asset_id": "533f1c66-325b-48e9-860a-d6e2f88a5c51"
+  },
+  {
+   "yahoo": "TMUS",
+   "pluto_ticker": "TMUS",
+   "exchange": "NASDAQ",
+   "asset_id": "20a9e46f-692e-462f-93ff-5dda51f745cc"
+  },
+  {
+   "yahoo": "TSLA",
+   "pluto_ticker": "TSLA",
+   "exchange": "NASDAQ",
+   "asset_id": "0c0c3451-a214-4b0a-be0f-e6f7a2220325"
+  },
+  {
+   "yahoo": "TXN",
+   "pluto_ticker": "TXN",
+   "exchange": "NASDAQ",
+   "asset_id": "f308c97a-1070-44c9-88af-02900ab2b670"
+  },
+  {
+   "yahoo": "UBER",
+   "pluto_ticker": "UBER",
+   "exchange": "NYSE",
+   "asset_id": "48b089f4-6c70-4dd2-8a6a-0c6f25cb96ef"
+  },
+  {
+   "yahoo": "UNH",
+   "pluto_ticker": "UNH",
+   "exchange": "NYSE",
+   "asset_id": "78bc672d-54f5-49df-ade4-d827f8f0e5c4"
+  },
+  {
+   "yahoo": "UNP",
+   "pluto_ticker": "UNP",
+   "exchange": "NYSE",
+   "asset_id": "04003d78-7fa0-4e29-888b-abc4544b9021"
+  },
+  {
+   "yahoo": "UPS",
+   "pluto_ticker": "UPS",
+   "exchange": "NYSE",
+   "asset_id": "f8d69c6a-ca25-4dae-ae80-0d0f088cc2d4"
+  },
+  {
+   "yahoo": "USB",
+   "pluto_ticker": "USB",
+   "exchange": "NYSE",
+   "asset_id": "a8db2cfa-eec8-44f7-a4cc-387d78b98800"
+  },
+  {
+   "yahoo": "V",
+   "pluto_ticker": "V",
+   "exchange": "NYSE",
+   "asset_id": "24234a4e-e7cf-4ab5-b3ab-6e688a652bd7"
+  },
+  {
+   "yahoo": "VZ",
+   "pluto_ticker": "VZ",
+   "exchange": "NYSE",
+   "asset_id": "67eb588b-68d5-49f8-aeb1-e30062b1c85d"
+  },
+  {
+   "yahoo": "WFC",
+   "pluto_ticker": "WFC",
+   "exchange": "NYSE",
+   "asset_id": "fad8b62f-90df-46db-8227-add57fbd8e5d"
+  },
+  {
+   "yahoo": "WMT",
+   "pluto_ticker": "WMT",
+   "exchange": "NASDAQ",
+   "asset_id": "cbbb9f67-9d1d-417f-aec7-76a98295174b"
+  },
+  {
+   "yahoo": "XOM",
+   "pluto_ticker": "XOM",
+   "exchange": "NYSE",
+   "asset_id": "ee8ec9ac-cf0b-4007-95b3-df5694f995d3"
+  }
+ ]
+}
