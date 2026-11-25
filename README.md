@@ -23,7 +23,7 @@ confirms each order in the app.
 
 ## Month timeline
 
-1. Last NYSE trading day, after the close (the run fires at 23:17 Copenhagen time on days
+1. Last NYSE trading day, after the close (the run fires at 22:47 Copenhagen time on days
    28-31): compute the signal. If any holding must be sold or trimmed, propose the sells.
    If not, propose the buys straight away.
 2. Days 1-6 of the next month: once the sells have filled, propose the buys from the cash
