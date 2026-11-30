@@ -1,0 +1,1 @@
+{"positions":[],"collections":[],"totalCount":0,"nextToken":null,"portfolioCurrency":"DKK"}

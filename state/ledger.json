@@ -1,1 +1,9 @@
-{"months": {}}
+{
+ "months": {
+  "2026-11": {
+   "reason": "plan exited 2: could not find the USD cash line in get_accounts output. Pluto get_accounts now returns JSON (USD cash 1478.34), but strategy/inputs.py parse_usd_cash expects the text form 'USD: X USD cash, Y USD available'. Parser needs updating; nothing proposed.",
+   "status": "STOPPED",
+   "updated_utc": "2026-11-30T21:51:56Z"
+  }
+ }
+}
