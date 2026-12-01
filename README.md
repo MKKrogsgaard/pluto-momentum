@@ -21,6 +21,10 @@ the owner accepts in the Pluto app.
 Nothing trades without the owner: Pluto only lets the runner *propose* orders, and the owner
 confirms each order in the app.
 
+Nothing is proposed twice: before calling Pluto, a run pushes a `PROPOSING_*` marker to this
+repository, and proposes only if that push succeeded. A later run that finds a marker without a
+recorded result stops and asks the owner (`run.py resolve`) instead of proposing again.
+
 ## Month timeline
 
 1. Last NYSE trading day, after the close (the run fires at 22:47 Copenhagen time on days

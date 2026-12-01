@@ -1,0 +1,161 @@
+{
+ "allowance_left_dkk": 20000.0,
+ "buys": {
+  "budget_usd": 1477.34,
+  "buys": [
+   {
+    "amount": "147.73",
+    "ticker": "AMD"
+   },
+   {
+    "amount": "147.73",
+    "ticker": "COP"
+   },
+   {
+    "amount": "147.73",
+    "ticker": "CVX"
+   },
+   {
+    "amount": "147.73",
+    "ticker": "DE"
+   },
+   {
+    "amount": "147.73",
+    "ticker": "FDX"
+   },
+   {
+    "amount": "147.73",
+    "ticker": "INTC"
+   },
+   {
+    "amount": "147.73",
+    "ticker": "MRK"
+   },
+   {
+    "amount": "147.73",
+    "ticker": "TGT"
+   },
+   {
+    "amount": "147.73",
+    "ticker": "TXN"
+   },
+   {
+    "amount": "147.73",
+    "ticker": "XOM"
+   }
+  ],
+  "scale": 0.999351
+ },
+ "closes_used": {
+  "AMD": 427.78,
+  "COP": 138.48,
+  "CVX": 211.99001,
+  "DE": 658.96002,
+  "FDX": 316.04001,
+  "INTC": 59.200001,
+  "MRK": 142.16,
+  "TGT": 170.99001,
+  "TXN": 284.44,
+  "XOM": 161.5
+ },
+ "code_fingerprint": "ee0e7883fba846e4a747caedf6020e77a8b786edb43f3551d5293130a48e2612",
+ "holdings_before": {},
+ "invested": true,
+ "late": true,
+ "month": "2026-11",
+ "month_end_date": "2026-11-30",
+ "nav_usd": 1478.34,
+ "next_step": "no sells needed: propose phase B (buys) now",
+ "not_ranked_stale_price": [],
+ "picks": [
+  "AMD",
+  "TXN",
+  "COP",
+  "TGT",
+  "XOM",
+  "INTC",
+  "CVX",
+  "DE",
+  "MRK",
+  "FDX"
+ ],
+ "plan_sha256": "4dd7d12ad92e160cb0a5baee5ecbe803f6d39dd1657329288c945cdf5528deb3",
+ "prices_sha256": "SHA256:413debfea0ccaf9f02aa42f38d3eeeb2e309eeaae9cc912d4a3a6d06787f45ff",
+ "ranking_top15": [
+  [
+   "AMD",
+   1.320599
+  ],
+  [
+   "TXN",
+   0.826787
+  ],
+  [
+   "COP",
+   0.775007
+  ],
+  [
+   "TGT",
+   0.750517
+  ],
+  [
+   "XOM",
+   0.647743
+  ],
+  [
+   "INTC",
+   0.621302
+  ],
+  [
+   "CVX",
+   0.601911
+  ],
+  [
+   "DE",
+   0.470834
+  ],
+  [
+   "MRK",
+   0.468191
+  ],
+  [
+   "FDX",
+   0.434187
+  ],
+  [
+   "LMT",
+   0.427092
+  ],
+  [
+   "MO",
+   0.411748
+  ],
+  [
+   "GILD",
+   0.389845
+  ],
+  [
+   "CSCO",
+   0.383478
+  ],
+  [
+   "AMGN",
+   0.376557
+  ]
+ ],
+ "sells": [],
+ "spy_12m_return": 0.084047,
+ "targets_usd": {
+  "AMD": 147.83,
+  "COP": 147.83,
+  "CVX": 147.83,
+  "DE": 147.83,
+  "FDX": 147.83,
+  "INTC": 147.83,
+  "MRK": 147.83,
+  "TGT": 147.83,
+  "TXN": 147.83,
+  "XOM": 147.83
+ },
+ "usd_cash_available": 1478.34
+}

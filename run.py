@@ -6,12 +6,20 @@ passes this script's outputs to Pluto unchanged, and relays its messages.
 
 Exit codes: 0 = done, 2 = STOP (an input failed a check; propose nothing), 3 = WAIT.
 
+Proposals are write-ahead: `proposing` marks the month PROPOSING_<phase> in the ledger, and the
+runner must commit and push that marker *before* calling Pluto's propose_orders. A clone that
+finds a PROPOSING_* month therefore knows a proposal may exist that was never recorded, and
+`status` returns UNRECORDED instead of planning again. Only the owner clears it, with `resolve`.
+
 Commands (see RUNBOOK.md for the full procedure):
   fingerprint                       hash of all code + config (pinned in the scheduled task)
-  status   --now ISO8601            what to do now: PLAN / LATE_PLAN / BUYS / RESUME / EXPIRE / NONE
+  status   --now ISO8601            what to do now: PLAN / LATE_PLAN / BUYS / RESUME / EXPIRE /
+                                    UNRECORDED / NONE
   plan     --month M --expected-date D [--late]
   check-assets    --month M --phase A|B
+  proposing       --month M --phase A|B      write-ahead marker; commit and push it before proposing
   record-proposal --month M --phase A|B --intent-id ID
+  resolve  --month M --phase A|B --outcome proposed|not-sent|skip --note TEXT   (owner only)
   buys     --month M
   stop     --month M --reason TEXT
   expire   --month M
@@ -36,8 +44,11 @@ CODE_FILES = ["run.py", "RUNBOOK.md", "strategy/__init__.py", "strategy/config.j
               "strategy/nyse_calendar.py", "strategy/signal_b.py", "strategy/orders.py", "strategy/inputs.py",
               "tools/fetch_prices.js"]
 LEDGER = os.path.join(ROOT, "state", "ledger.json")
-DONE_STATES = {"SELLS_PROPOSED", "BUYS_PROPOSED", "DONE_NO_TRADES", "EXPIRED"}
+DONE_STATES = {"SELLS_PROPOSED", "BUYS_PROPOSED", "DONE_NO_TRADES", "EXPIRED", "SKIPPED"}
 RESUME_STATES = {"PLANNED_A": "A", "BUYS_PLANNED": "B"}
+PLANNED_STATE = {"A": "PLANNED_A", "B": "BUYS_PLANNED"}
+PROPOSING_STATE = {"A": "PROPOSING_A", "B": "PROPOSING_B"}
+PROPOSED_STATE = {"A": "SELLS_PROPOSED", "B": "BUYS_PROPOSED"}
 
 
 # ----------------------------------------------------------------------------- helpers
@@ -111,6 +122,17 @@ def decide(now_ny, L, c):
     prev = month_add(cur, -1)
     st = lambda m: L["months"].get(m, {}).get("status")            # noqa: E731
     follow = c["last_day_of_month_for_followups"]
+    # a proposal marker that was pushed but never followed by a recorded result blocks everything,
+    # in any month, until the owner resolves it: the proposal may be waiting in the Pluto app
+    for m in sorted(L["months"]):
+        for ph, s in PROPOSING_STATE.items():
+            if st(m) == s:
+                return {"action": "UNRECORDED", "month": m, "phase": ph, "message": (
+                    f"Strategy B run stopped: an earlier run marked month {m} as proposing "
+                    f"{'sells' if ph == 'A' else 'buys'} (phase {ph}) but never recorded the result. "
+                    "A proposal may be waiting in the Pluto app, so nothing new will be proposed. "
+                    "Check Pluto, then record what happened in a chat with "
+                    f"`python run.py resolve --month {m} --phase {ph} --outcome proposed|not-sent|skip`.")}
     for m in (prev, cur):
         if st(m) in RESUME_STATES and not (m == prev and d.day > follow):
             # a previous run stopped between planning and proposing: finish that step
@@ -259,12 +281,36 @@ def cmd_check_assets(a):
     print(json.dumps({"status": "OK", "checked": sorted(checked), "warnings": warnings}))
 
 
-def cmd_record_proposal(a):
-    M, ph = a.month, a.phase
-    prop = jload(mdir(M, f"proposal_{ph}.json"))
-    ok = jload(mdir(M, f"assets_{ph}_ok.json"))
+def _checked_proposal(M, ph):
+    try:
+        prop = jload(mdir(M, f"proposal_{ph}.json"))
+        ok = jload(mdir(M, f"assets_{ph}_ok.json"))
+    except OSError as e:
+        stop(f"missing file: {e}")
     if ok["proposal_sha256"] != canonical_hash(prop):
         stop("proposal file changed after the asset check")
+    return prop
+
+
+def cmd_proposing(a):
+    M, ph = a.month, a.phase
+    st = ledger()["months"].get(M, {}).get("status")
+    if st != PLANNED_STATE[ph]:
+        stop(f"month {M} is {st}, not {PLANNED_STATE[ph]}: phase {ph} cannot be proposed now")
+    if os.path.exists(mdir(M, f"proposal_{ph}_response.txt")):
+        stop(f"proposal_{ph}_response.txt already exists: phase {ph} was already proposed")
+    prop = _checked_proposal(M, ph)
+    set_status(M, PROPOSING_STATE[ph], **{f"proposing_{ph}_sha256": canonical_hash(prop)})
+    print(json.dumps({"status": PROPOSING_STATE[ph],
+                      "next_step": "commit and push this marker; propose only if the push succeeded"}))
+
+
+def cmd_record_proposal(a):
+    M, ph = a.month, a.phase
+    st = ledger()["months"].get(M, {}).get("status")
+    if st != PROPOSING_STATE[ph]:
+        stop(f"month {M} is {st}, not {PROPOSING_STATE[ph]}: the proposing marker was not set")
+    prop = _checked_proposal(M, ph)
     resp_path = mdir(M, f"proposal_{ph}_response.txt")
     resp = open(resp_path).read()
     if a.intent_id not in resp:
@@ -272,12 +318,32 @@ def cmd_record_proposal(a):
     problem = I.proposal_problem(resp)
     if problem:
         stop("propose_orders reported a problem (" + problem + "): see " + resp_path)
-    status = "SELLS_PROPOSED" if ph == "A" else "BUYS_PROPOSED"
+    status = PROPOSED_STATE[ph]
     set_status(M, status, **{f"intent_{ph}": a.intent_id})
     print(json.dumps({"status": status}))
 
 
+def cmd_resolve(a):
+    """Owner only, from a chat: record what happened to a proposal whose result was never recorded."""
+    M, ph = a.month, a.phase
+    st = ledger()["months"].get(M, {}).get("status")
+    if st not in (PROPOSING_STATE[ph], PLANNED_STATE[ph]):
+        stop(f"month {M} is {st}: only {PROPOSING_STATE[ph]} or {PLANNED_STATE[ph]} can be resolved")
+    status = {"proposed": PROPOSED_STATE[ph], "not-sent": PLANNED_STATE[ph], "skip": "SKIPPED"}[a.outcome]
+    extra = {f"resolved_{ph}": a.outcome, f"resolved_{ph}_note": a.note}
+    if a.intent_id:
+        extra[f"intent_{ph}"] = a.intent_id
+    set_status(M, status, **extra)
+    print(json.dumps({"status": status}))
+
+
 def cmd_stop(a):
+    st = ledger()["months"].get(a.month, {}).get("status")
+    if st in PROPOSING_STATE.values():
+        # the proposal may have reached Pluto: keep the marker so no later run proposes again
+        set_status(a.month, st, stop_reason=a.reason)
+        print(json.dumps({"status": st, "note": "proposing marker kept; the owner must resolve it"}))
+        return
     set_status(a.month, "STOPPED", reason=a.reason)
     print(json.dumps({"status": "STOPPED"}))
 
@@ -334,6 +400,10 @@ def main():
     s.add_argument("--late", action="store_true")
     s = sp.add_parser("buys"); s.add_argument("--month", required=True)
     s = sp.add_parser("check-assets"); s.add_argument("--month", required=True); s.add_argument("--phase", choices=["A", "B"], required=True)
+    s = sp.add_parser("proposing"); s.add_argument("--month", required=True); s.add_argument("--phase", choices=["A", "B"], required=True)
+    s = sp.add_parser("resolve"); s.add_argument("--month", required=True); s.add_argument("--phase", choices=["A", "B"], required=True)
+    s.add_argument("--outcome", choices=["proposed", "not-sent", "skip"], required=True)
+    s.add_argument("--note", required=True); s.add_argument("--intent-id")
     s = sp.add_parser("record-proposal"); s.add_argument("--month", required=True)
     s.add_argument("--phase", choices=["A", "B"], required=True); s.add_argument("--intent-id", required=True)
     s = sp.add_parser("stop"); s.add_argument("--month", required=True); s.add_argument("--reason", required=True)
@@ -344,7 +414,7 @@ def main():
         print(fingerprint())
         return
     {"status": cmd_status, "plan": cmd_plan, "buys": cmd_buys, "check-assets": cmd_check_assets,
-     "record-proposal": cmd_record_proposal, "stop": cmd_stop, "expire": cmd_expire,
+     "proposing": cmd_proposing, "record-proposal": cmd_record_proposal, "resolve": cmd_resolve, "stop": cmd_stop, "expire": cmd_expire,
      "summary": cmd_summary}[a.cmd](a)
 
 

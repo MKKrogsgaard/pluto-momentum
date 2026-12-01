@@ -1,0 +1,65 @@
+{
+ "orders": [
+  {
+   "amount": "147.73",
+   "assetId": "47793abc-25a9-44fc-9d02-cc5ee64c4d77",
+   "currency": "USD",
+   "side": "BUY"
+  },
+  {
+   "amount": "147.73",
+   "assetId": "e34f7b6f-b0ae-4e2b-a07f-9129d142bfb7",
+   "currency": "USD",
+   "side": "BUY"
+  },
+  {
+   "amount": "147.73",
+   "assetId": "94a131c4-edc5-4a00-8045-2fb956e43fc3",
+   "currency": "USD",
+   "side": "BUY"
+  },
+  {
+   "amount": "147.73",
+   "assetId": "5cf2db46-d4fd-41ce-b858-c80bca545fab",
+   "currency": "USD",
+   "side": "BUY"
+  },
+  {
+   "amount": "147.73",
+   "assetId": "0cf29830-3815-43f2-b749-6d8968e305ce",
+   "currency": "USD",
+   "side": "BUY"
+  },
+  {
+   "amount": "147.73",
+   "assetId": "3dec2fca-d495-4857-8804-599f6c2688b6",
+   "currency": "USD",
+   "side": "BUY"
+  },
+  {
+   "amount": "147.73",
+   "assetId": "ac133793-8517-4129-abd5-f47477446247",
+   "currency": "USD",
+   "side": "BUY"
+  },
+  {
+   "amount": "147.73",
+   "assetId": "6d3e6998-6e70-4998-81d0-c8feaf9f2df6",
+   "currency": "USD",
+   "side": "BUY"
+  },
+  {
+   "amount": "147.73",
+   "assetId": "f308c97a-1070-44c9-88af-02900ab2b670",
+   "currency": "USD",
+   "side": "BUY"
+  },
+  {
+   "amount": "147.73",
+   "assetId": "ee8ec9ac-cf0b-4007-95b3-df5694f995d3",
+   "currency": "USD",
+   "side": "BUY"
+  }
+ ],
+ "portfolioId": "1|22a59434-00d1-70f3-9bbc-7d87ce5e73c7"
+}

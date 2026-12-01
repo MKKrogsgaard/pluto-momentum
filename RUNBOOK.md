@@ -19,14 +19,18 @@ decisions**: `run.py` decides everything. The runner only fetches inputs, saves 
 
 ## 0. Every run
 
+Work in the clone the scheduled task's setup gives you (the one with push access); do not make
+another clone.
+
 ```
-git clone https://github.com/MKKrogsgaard/pluto-momentum && cd pluto-momentum
 python run.py fingerprint        # must equal the fingerprint in the scheduled task; else STOP
 python -m pytest -q tests        # all must pass; else STOP
 python run.py status --now "<current time, ISO 8601 with offset>"
 ```
 
 Act on the `action` in the JSON. `NONE`: end the run silently (no message, no commit).
+`UNRECORDED`: send the owner the `message` field verbatim and end the run. No commit, no
+Pluto calls: an earlier proposal may be waiting, and only the owner can resolve it.
 
 ## PLAN / LATE_PLAN (month M, expected month-end date D)
 
@@ -63,8 +67,7 @@ the month was skipped; next month starts from the actual positions).
 
 ## RESUME (month M, phase P: an earlier run stopped half-way)
 
-- If `runs/M/proposal_P_response.txt` exists, the proposal was already sent: only run
-  `record-proposal` (step 3 of Propose) with the intent id in that file. Never propose twice.
+- If `runs/M/proposal_P_response.txt` exists, STOP: it should not exist in this state.
 - Otherwise phase A: do the LATE_PLAN procedure for month M. Phase B: do **Propose (phase B)**.
 
 ## Propose (phase X = A or B)
@@ -72,14 +75,36 @@ the month was skipped; next month starts from the actual positions).
 1. For every order in `runs/M/proposal_X.json`, call Pluto `get_asset` for its `assetId` and
    save the output verbatim to `runs/M/assets/<Pluto ticker>.txt`.
    Then `python run.py check-assets --month M --phase X`.
-2. Call Pluto `propose_orders` with **exactly** the JSON in `runs/M/proposal_X.json`
+2. **Write-ahead marker.** The record that a proposal is being sent must reach GitHub *before*
+   the proposal reaches Pluto, so that a run that dies or cannot push never causes a second
+   proposal. Run:
+   ```
+   python run.py proposing --month M --phase X
+   git add runs state && git commit -m "run M: proposing X" && git push origin HEAD:main
+   test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)" && echo PUSHED
+   ```
+   If this does not print `PUSHED`, do **not** call `propose_orders`. Send the owner
+   "Strategy B run stopped before proposing: could not push the proposal marker (<error>)"
+   and end the run. (Nothing was proposed, so the next run can safely plan again.)
+3. Call Pluto `propose_orders` with **exactly** the JSON in `runs/M/proposal_X.json`
    (`portfolioId` and `orders`, copied without any change). Save the full response verbatim to
-   `runs/M/proposal_X_response.txt` immediately.
-3. `python run.py record-proposal --month M --phase X --intent-id <orderIntentId from the response>`
-4. Go to **Finish**.
+   `runs/M/proposal_X_response.txt` immediately. If the call fails, follow hard rule 3
+   (`run.py stop` keeps the marker, because the proposal may have arrived anyway).
+4. `python run.py record-proposal --month M --phase X --intent-id <orderIntentId from the response>`
+5. Go to **Finish**.
 
 ## Finish
 
 1. `python run.py summary --month M` and send its output to the owner **verbatim**, as the
    run's message.
 2. Commit everything under `runs/` and `state/` with message `run M: <status>` and push.
+   If this push fails after a proposal was sent, add one line to the message: "The run's records
+   could not be pushed; the next run will ask you to confirm this proposal." (The marker pushed in
+   Propose step 2 makes the next run report UNRECORDED instead of proposing again.)
+
+## Owner only (in a chat, never in a scheduled run)
+
+`python run.py resolve --month M --phase X --outcome proposed|not-sent|skip --note "<what you saw in Pluto>"`
+records what happened to a proposal that was marked but never recorded: `proposed` (it is in
+Pluto; the month continues as if recorded), `not-sent` (nothing reached Pluto; the next run
+proposes it), `skip` (leave the month alone). Commit and push the ledger afterwards.

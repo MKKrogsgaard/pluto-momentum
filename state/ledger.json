@@ -1,9 +1,12 @@
 {
  "months": {
   "2026-11": {
+   "plan_sha256": "4dd7d12ad92e160cb0a5baee5ecbe803f6d39dd1657329288c945cdf5528deb3",
    "reason": "plan exited 2: could not find the USD cash line in get_accounts output. Pluto get_accounts now returns JSON (USD cash 1478.34), but strategy/inputs.py parse_usd_cash expects the text form 'USD: X USD cash, Y USD available'. Parser needs updating; nothing proposed.",
-   "status": "STOPPED",
-   "updated_utc": "2026-11-30T21:51:56Z"
+   "resolved_B": "proposed",
+   "resolved_B_note": "1 Dec 07:42 run proposed these buys but could not push; owner accepted all 10 in Pluto (see runs/2026-11/B_accepted_orders.txt). Plan re-derived from the saved 30 Nov inputs matches them exactly.",
+   "status": "BUYS_PROPOSED",
+   "updated_utc": "2026-12-01T07:11:32Z"
   }
  }
 }

@@ -1,0 +1,13 @@
+Pluto list_orders, 2026-12-01 ~08:10 Copenhagen (recorded by the owner's chat, not by a run).
+The 1 Dec 07:42 run proposed these buys, but its push failed (repository not attached to the
+scheduled task), so its files were lost. The owner accepted them in the Pluto app.
+- 2026-12-01T07:02:38.068285Z: BUY 147.73 USD of ExxonMobil Holdings Corporation (XOM) — ACCEPTED, filled 0 @ 0.00 USD — direct — id 30751cb9-aeff-4c8e-9f00-e621823fbada
+- 2026-12-01T07:02:37.819252Z: BUY 147.73 USD of FedEx Corporation (FDX) — ACCEPTED, filled 0 @ 0.00 USD — direct — id 45ed2b33-8b03-42cc-833f-9f32acbe9adf
+- 2026-12-01T07:02:37.107026Z: BUY 147.73 USD of ConocoPhillips (COP) — ACCEPTED, filled 0 @ 0.00 USD — direct — id 3877d115-a2b0-43ee-b0d8-19971c6d0f55
+- 2026-12-01T07:02:36.844278Z: BUY 147.73 USD of Advanced Micro Devices, Inc. Common Stock (AMD) — ACCEPTED, filled 0 @ 0.00 USD — direct — id 67a04039-ea4e-49b7-97f4-bcf36a96fdd0
+- 2026-12-01T07:02:36.602044Z: BUY 147.73 USD of Merck & Co., Inc. (MRK) — ACCEPTED, filled 0 @ 0.00 USD — direct — id 2f8506b4-b43f-4024-9d26-dda89536e7d9
+- 2026-12-01T07:02:36.226621Z: BUY 147.73 USD of Texas Instruments Incorporated Common Stock (TXN) — ACCEPTED, filled 0 @ 0.00 USD — direct — id 2f0889a1-5da4-4349-adcb-7395f1d91a6a
+- 2026-12-01T07:02:35.978397Z: BUY 147.73 USD of Intel Corporation Common Stock (INTC) — ACCEPTED, filled 0 @ 0.00 USD — direct — id 329de4fd-7eb1-41ea-8c89-59c455f2ce5c
+- 2026-12-01T07:02:35.71897Z: BUY 147.73 USD of Deere & Company (DE) — ACCEPTED, filled 0 @ 0.00 USD — direct — id 7bdd90c4-5613-465c-b363-5f893734dc35
+- 2026-12-01T07:02:19.119682Z: BUY 147.73 USD of Chevron Corporation (CVX) — ACCEPTED, filled 0 @ 0.00 USD — direct — id d1df832f-5a1c-4f78-ba12-2701588331ed
+- 2026-12-01T07:02:18.62729Z: BUY 147.73 USD of Target Corporation (TGT) — ACCEPTED, filled 0 @ 0.00 USD — direct — id 57a457ec-25bf-48b1-adcb-5637f1aa8a46

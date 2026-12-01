@@ -328,3 +328,111 @@ def test_replay_30_nov_run_now_plans(tmp_path):
     assert out.returncode == 0, out.stdout + out.stderr
     res = json.loads(out.stdout)
     assert res["status"] == "BUYS_PLANNED" and len(res["picks"]) == 10
+
+
+# ------------------------------------------------------------------ write-ahead proposal marker
+def _repo_with_plan(tmp_path):
+    """Copy of the repo with an empty ledger and November planned from the saved 30 Nov inputs."""
+    import shutil
+    work = tmp_path / "repo"
+    shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache"))
+    if not (work / "runs" / "2026-11" / "A" / "prices.json").exists():
+        pytest.skip("run inputs not present")
+    (work / "state" / "ledger.json").write_text('{"months": {}}')
+    for f in ("plan.json", "proposal_A.json", "proposal_B.json", "assets_B_ok.json",
+              "proposal_B_response.txt"):
+        p = work / "runs" / "2026-11" / f
+        if p.exists():
+            p.unlink()
+    r = _cli(work, "plan", "--month", "2026-11", "--expected-date", "2026-11-30", "--late")
+    assert r.returncode == 0 and json.loads(r.stdout)["status"] == "BUYS_PLANNED", r.stdout + r.stderr
+    return work
+
+
+def _cli(work, *args):
+    return subprocess.run([sys.executable, str(work / "run.py"), *args], capture_output=True, text=True)
+
+
+def _status(work, now):
+    return json.loads(_cli(work, "status", "--now", now).stdout)
+
+
+def _mark_assets_checked(work, phase="B"):
+    sys.path.insert(0, str(work))
+    prop = json.load(open(work / "runs" / "2026-11" / f"proposal_{phase}.json"))
+    (work / "runs" / "2026-11" / f"assets_{phase}_ok.json").write_text(
+        json.dumps({"pluto_prices": {}, "warnings": [], "proposal_sha256": run.canonical_hash(prop)}))
+
+
+def _ledger_status(work, month="2026-11"):
+    return json.load(open(work / "state" / "ledger.json"))["months"][month]["status"]
+
+
+def test_decide_blocks_on_unrecorded_proposal():
+    L = {"months": {"2026-11": {"status": "PROPOSING_B"}}}
+    from zoneinfo import ZoneInfo
+    for now in ("2026-12-01T22:47:00+01:00", "2026-12-31T22:47:00+01:00", "2027-01-04T22:47:00+01:00"):
+        t = dt.datetime.fromisoformat(now).astimezone(ZoneInfo("America/New_York"))
+        out = run.decide(t, L, CFG)
+        assert out["action"] == "UNRECORDED" and out["month"] == "2026-11" and out["phase"] == "B"
+        assert "Pluto" in out["message"]
+
+
+def test_proposing_requires_the_asset_check_and_comes_before_recording(tmp_path):
+    work = _repo_with_plan(tmp_path)
+    resp = work / "runs" / "2026-11" / "proposal_B_response.txt"
+    resp.write_text('{"orderIntentId": "intent-123", "status": "WAITING"}')
+    _mark_assets_checked(work)
+    # recording without the marker is refused: the marker must have been pushed first
+    assert _cli(work, "record-proposal", "--month", "2026-11", "--phase", "B",
+                "--intent-id", "intent-123").returncode == 2
+    resp.unlink()
+    (work / "runs" / "2026-11" / "assets_B_ok.json").unlink()
+    assert _cli(work, "proposing", "--month", "2026-11", "--phase", "B").returncode == 2   # no asset check
+    _mark_assets_checked(work)
+    assert _cli(work, "proposing", "--month", "2026-11", "--phase", "A").returncode == 2   # wrong phase
+    r = _cli(work, "proposing", "--month", "2026-11", "--phase", "B")
+    assert r.returncode == 0, r.stdout
+    assert _ledger_status(work) == "PROPOSING_B"
+    # a fresh clone that sees only the marker must not propose again
+    assert _status(work, "2026-12-01T22:47:00+01:00")["action"] == "UNRECORDED"
+    assert _cli(work, "proposing", "--month", "2026-11", "--phase", "B").returncode == 2   # not twice
+    resp.write_text('{"orderIntentId": "intent-123", "status": "WAITING"}')
+    r = _cli(work, "record-proposal", "--month", "2026-11", "--phase", "B", "--intent-id", "intent-123")
+    assert r.returncode == 0, r.stdout
+    assert _ledger_status(work) == "BUYS_PROPOSED"
+    assert _status(work, "2026-12-01T22:47:00+01:00")["action"] == "NONE"
+
+
+@pytest.mark.parametrize("outcome,status,action", [
+    ("proposed", "BUYS_PROPOSED", "NONE"),
+    ("not-sent", "BUYS_PLANNED", "RESUME"),
+    ("skip", "SKIPPED", "NONE"),
+])
+def test_resolve_unrecorded_proposal(tmp_path, outcome, status, action):
+    work = _repo_with_plan(tmp_path)
+    _mark_assets_checked(work)
+    assert _cli(work, "proposing", "--month", "2026-11", "--phase", "B").returncode == 0
+    r = _cli(work, "resolve", "--month", "2026-11", "--phase", "B", "--outcome", outcome,
+             "--note", "checked in the Pluto app")
+    assert r.returncode == 0, r.stdout
+    assert _ledger_status(work) == status
+    assert _status(work, "2026-12-01T22:47:00+01:00")["action"] == action
+
+
+def test_resolve_refuses_other_states(tmp_path):
+    work = _repo_with_plan(tmp_path)
+    _cli(work, "stop", "--month", "2026-11", "--reason", "test")
+    assert _cli(work, "resolve", "--month", "2026-11", "--phase", "B", "--outcome", "proposed",
+                "--note", "x").returncode == 2
+
+
+def test_stop_keeps_the_proposing_marker(tmp_path):
+    """A Pluto error during propose_orders leads to `stop`; the proposal may still exist, so the
+    marker must survive and the next run must report UNRECORDED rather than plan again."""
+    work = _repo_with_plan(tmp_path)
+    _mark_assets_checked(work)
+    assert _cli(work, "proposing", "--month", "2026-11", "--phase", "B").returncode == 0
+    assert _cli(work, "stop", "--month", "2026-11", "--reason", "Pluto tool error").returncode == 0
+    assert _ledger_status(work) == "PROPOSING_B"
+    assert _status(work, "2026-12-01T22:47:00+01:00")["action"] == "UNRECORDED"
