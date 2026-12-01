@@ -195,7 +195,7 @@ def test_pluto_text_parsers():
     asset = ("Advanced Micro Devices, Inc. Common Stock (AMD) on NASDAQ\nLatest price 210.50 USD (+1.00% today)\n"
              "Fractional shares: yes to buy, yes to sell\n")
     amd = [s for s in U["stocks"] if s["yahoo"] == "AMD"][0]
-    assert I.check_asset(asset, amd, 205.0, 0.03) == 210.5
+    assert I.check_asset(asset, amd, 205.0, 0.03) == (210.5, [])
     with pytest.raises(I.InputError, match="differ"):
         I.check_asset(asset, amd, 180.0, 0.03)
 
@@ -246,3 +246,85 @@ window.fetchB('2026-11').then(s => process.stdout.write(s));
     assert msft["a"] == [100 + ix["2026-11-30"], 100 + ix["2026-10-30"], 100 + ix["2025-11-28"]]
     assert msft["c"] == 2 * (100 + ix["2026-11-30"])
     assert p["rows"]["AAPL"]["d"] == "2026-11-27"     # missing last bar -> stale, caught by check_freshness
+
+
+
+# ------------------------------------------------------------------ 7. Pluto JSON form (scheduled runs receive JSON)
+PJ = os.path.join(FIX, "pluto_json")
+
+
+def test_json_accounts_and_allowance_from_real_run():
+    # files saved verbatim by the 30 Nov 2026 scheduled run
+    assert I.parse_usd_cash(open(os.path.join(PJ, "accounts.json.txt")).read()) == (1478.34, 1478.34)
+    assert I.parse_allowance_left_dkk(open(os.path.join(PJ, "allowance.json.txt")).read()) == 20000.0
+    reserved = '{"accounts":[{"currency":"USD","cash":"1000.00","withdrawalPower":"900","reservedForOrders":"150.5"}]}'
+    assert I.parse_usd_cash(reserved) == (1000.0, 849.5)
+    with pytest.raises(I.InputError, match="no USD account"):
+        I.parse_usd_cash('{"accounts":[{"currency":"DKK","cash":"5"}]}')
+
+
+def test_json_positions(tmp_path):
+    raw_empty = open(os.path.join(PJ, "positions_empty.json.txt")).read()
+    (tmp_path / "r.txt").write_text(raw_empty)
+    (tmp_path / "h.json").write_text('{"holdings": []}')
+    assert I.load_holdings(tmp_path / "h.json", tmp_path / "r.txt", U) == {}
+    raw = json.dumps({"positions": [{"asset": {"ticker": "AMD", "name": "Advanced Micro Devices"},
+                                     "quantity": "0.345123", "value": "150.00"}],
+                      "collections": [], "totalCount": 1, "nextToken": None})
+    (tmp_path / "r.txt").write_text(raw)
+    (tmp_path / "h.json").write_text('{"holdings": [{"ticker": "AMD", "shares": "0.345123"}]}')
+    assert I.load_holdings(tmp_path / "h.json", tmp_path / "r.txt", U) == {"AMD": "0.345123"}
+    (tmp_path / "h.json").write_text('{"holdings": []}')
+    with pytest.raises(I.InputError, match="1 holdings but positions.json lists 0"):
+        I.load_holdings(tmp_path / "h.json", tmp_path / "r.txt", U)
+    (tmp_path / "r.txt").write_text(raw.replace('"nextToken": null', '"nextToken": "abc"'))
+    with pytest.raises(I.InputError, match="more pages"):
+        I.load_holdings(tmp_path / "h.json", tmp_path / "r.txt", U)
+
+
+@pytest.mark.parametrize("doc", [
+    {"id": "47793abc-25a9-44fc-9d02-cc5ee64c4d77", "name": "Advanced Micro Devices", "ticker": "AMD",
+     "exchange": "NASDAQ", "latestPrice": {"amount": "430.05", "currency": "USD"}, "changeTodayPercent": "1.3",
+     "fractional": {"buy": True, "sell": True}},
+    {"asset": {"id": "47793abc-25a9-44fc-9d02-cc5ee64c4d77", "symbol": "AMD", "exchangeCode": "NASDAQ"},
+     "price": 430.05, "fractionalSharesBuy": True, "fractionalSharesSell": True},
+])
+def test_json_get_asset(doc):
+    amd = [s for s in U["stocks"] if s["yahoo"] == "AMD"][0]
+    price, warn = I.check_asset(json.dumps(doc), amd, 424.0, 0.10)
+    assert price == 430.05 and warn == []
+    with pytest.raises(I.InputError, match="differ"):
+        I.check_asset(json.dumps(doc), amd, 300.0, 0.10)
+    wrong = json.dumps(doc).replace('"AMD"', '"AMDX"')
+    with pytest.raises(I.InputError, match="is not AMD"):
+        I.check_asset(wrong, amd, 424.0, 0.10)
+    whole = json.dumps(doc).replace("true", "false")
+    with pytest.raises(I.InputError, match="fractions"):
+        I.check_asset(whole, amd, 424.0, 0.10)
+    bare = json.dumps({"id": amd["asset_id"], "ticker": "AMD"})
+    assert I.check_asset(bare, amd, 424.0, 0.10)[1]          # unknown fields -> warnings, not a stop
+
+
+def test_proposal_problem():
+    assert I.proposal_problem('{"orderIntentId": "abc", "status": "WAITING", "errors": []}') is None
+    assert I.proposal_problem('{"orderIntentId": "abc", "status": "REJECTED"}')
+    assert I.proposal_problem('{"orderIntentId": "abc", "errors": [{"code": "X"}]}')
+    assert I.proposal_problem("Proposed 10 orders. Order intent abc is waiting for acceptance.") is None
+    assert I.proposal_problem("Error: insufficient buying power")
+
+
+def test_replay_30_nov_run_now_plans(tmp_path):
+    """The 30 Nov 2026 run stopped on the JSON accounts file. Replaying its saved inputs
+    must now produce a plan (no holdings, invested, buys only)."""
+    import shutil
+    work = tmp_path / "repo"
+    shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache"))
+    (work / "state" / "ledger.json").write_text('{"months": {}}')
+    src = os.path.join(ROOT, "runs", "2026-11", "A")
+    if not os.path.exists(os.path.join(src, "prices.json")):
+        pytest.skip("run inputs not present")
+    out = subprocess.run([sys.executable, str(work / "run.py"), "plan", "--month", "2026-11",
+                          "--expected-date", "2026-11-30"], capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout + out.stderr
+    res = json.loads(out.stdout)
+    assert res["status"] == "BUYS_PLANNED" and len(res["picks"]) == 10

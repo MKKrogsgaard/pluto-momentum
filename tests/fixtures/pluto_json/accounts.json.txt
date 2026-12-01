@@ -1,0 +1,1 @@
+{"accounts":[{"currency":"USD","cash":"1478.34","withdrawalPower":"1478.34","reservedForOrders":"0"},{"currency":"DKK","cash":"0","withdrawalPower":"0","reservedForOrders":"0"},{"currency":"EUR","cash":"0","withdrawalPower":"0","reservedForOrders":"0"}]}

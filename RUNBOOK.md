@@ -36,11 +36,12 @@ Act on the `action` in the JSON. `NONE`: end the run silently (no message, no co
    Save the first line to `runs/M/A/prices.sha256` and the JSON payload, unchanged, to
    `runs/M/A/prices.json`. (If the result was saved to a file because it was large, extract
    the string from that file with a script instead of retyping it.)
-2. **Pluto.** Portfolio id is in `strategy/config.json`. Save each output verbatim:
+2. **Pluto.** Portfolio id is in `strategy/config.json`. Save each output verbatim, in whatever
+   form the tool returned it (readable text or JSON; `run.py` accepts both):
    - `get_accounts` -> `runs/M/A/accounts.txt`
    - `get_trading_allowance` -> `runs/M/A/allowance.txt`
    - `get_positions` (all pages) -> `runs/M/A/positions.txt`
-   - Transcribe the holdings into `runs/M/A/positions.json` as
+   - Transcribe the holdings (Pluto ticker and quantity of each position) into `runs/M/A/positions.json` as
      `{"holdings": [{"ticker": "<Pluto ticker>", "shares": "<quantity exactly as printed>"}]}`
      (`{"holdings": []}` when there are none).
 3. `python run.py plan --month M --expected-date D` (add `--late` for LATE_PLAN).

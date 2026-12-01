@@ -241,7 +241,7 @@ def cmd_check_assets(a):
     prop = jload(mdir(M, f"proposal_{ph}.json"))
     by_id = {s["asset_id"]: s for s in U["stocks"]}
     tol = c["price_check_tolerance_late"] if (plan["late"] or ph == "B") else c["price_check_tolerance_same_day"]
-    checked = {}
+    checked, warnings = {}, []
     try:
         for o in prop["orders"]:
             s = by_id[o["assetId"]]
@@ -249,11 +249,14 @@ def cmd_check_assets(a):
             if not os.path.exists(path):
                 raise I.InputError(f"missing get_asset output {path}")
             ref = plan["closes_used"].get(s["yahoo"])
-            checked[s["pluto_ticker"]] = I.check_asset(open(path).read(), s, ref, tol)
+            price, warn = I.check_asset(open(path).read(), s, ref, tol)
+            checked[s["pluto_ticker"]] = price
+            warnings += warn
     except (I.InputError, KeyError) as e:
         stop(str(e))
-    jsave(mdir(M, f"assets_{ph}_ok.json"), {"pluto_prices": checked, "proposal_sha256": canonical_hash(prop)})
-    print(json.dumps({"status": "OK", "checked": sorted(checked)}))
+    jsave(mdir(M, f"assets_{ph}_ok.json"), {"pluto_prices": checked, "warnings": warnings,
+                                             "proposal_sha256": canonical_hash(prop)})
+    print(json.dumps({"status": "OK", "checked": sorted(checked), "warnings": warnings}))
 
 
 def cmd_record_proposal(a):
@@ -266,9 +269,9 @@ def cmd_record_proposal(a):
     resp = open(resp_path).read()
     if a.intent_id not in resp:
         stop("the intent id is not in the saved propose_orders response")
-    low = resp.lower()
-    if any(w in low for w in ("error", "rejected", "failed", "invalid")):
-        stop("propose_orders reported a problem: see " + resp_path)
+    problem = I.proposal_problem(resp)
+    if problem:
+        stop("propose_orders reported a problem (" + problem + "): see " + resp_path)
     status = "SELLS_PROPOSED" if ph == "A" else "BUYS_PROPOSED"
     set_status(M, status, **{f"intent_{ph}": a.intent_id})
     print(json.dumps({"status": status}))
@@ -307,6 +310,9 @@ def cmd_summary(a):
             for o in prop["orders"]:
                 q = f"{o['shares']} shares" if o["side"] == "SELL" else f"${o['amount']}"
                 lines.append(f"  {o['side']:4s} {by_id[o['assetId']]:6s} {q}")
+            okp = mdir(M, f"assets_{ph}_ok.json")
+            for w in (jload(okp).get("warnings", []) if os.path.exists(okp) else []):
+                lines.append("Note: " + w)
             lines.append("Accept only if the Pluto app shows exactly these orders.")
             if ph == "A":
                 lines.append("The buys follow after these sells have filled.")
