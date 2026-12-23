@@ -42,7 +42,7 @@ from strategy import inputs as I                             # noqa: E402
 
 CODE_FILES = ["run.py", "RUNBOOK.md", "strategy/__init__.py", "strategy/config.json", "strategy/universe.json",
               "strategy/nyse_calendar.py", "strategy/signal_b.py", "strategy/orders.py", "strategy/inputs.py",
-              "tools/fetch_prices.js"]
+              "tools/fetch_prices.js", "tools/fetch_prices_node.mjs"]
 LEDGER = os.path.join(ROOT, "state", "ledger.json")
 DONE_STATES = {"SELLS_PROPOSED", "BUYS_PROPOSED", "DONE_NO_TRADES", "EXPIRED", "SKIPPED"}
 RESUME_STATES = {"PLANNED_A": "A", "BUYS_PLANNED": "B"}

@@ -13,7 +13,7 @@ the owner accepts in the Pluto app.
 | The rule | `strategy/signal_b.py` | Pure function. `tests/` prove it reproduces the backtest's holdings for all 321 months (Feb 2000 - Oct 2026). |
 | Orders | `strategy/orders.py` | Pure function of signal, positions, cash and month-end prices. |
 | Universe and Pluto IDs | `strategy/universe.json` | Pinned. Every order's asset is re-checked against Pluto before proposing. |
-| Price data | `tools/fetch_prices.js` | Pinned. Its output carries a SHA-256 that `run.py` verifies. |
+| Price data | `tools/fetch_prices.js`, run in the cloud by `tools/fetch_prices_node.mjs` | Both pinned. The runner executes the original script unchanged under Node (only a User-Agent header is added), writes its output to disk itself, and the output carries a SHA-256 that `run.py` verifies. |
 | The procedure | `RUNBOOK.md` | Pinned. Every step is a `run.py` command. |
 | All of the above | `python run.py fingerprint` | The scheduled task refuses to run if this hash differs from the approved one. |
 | Every run | `runs/YYYY-MM/`, `state/ledger.json` | Inputs, plan, proposal and responses are committed, so anyone can rerun `run.py` and get the same orders. |
@@ -27,13 +27,13 @@ recorded result stops and asks the owner (`run.py resolve`) instead of proposing
 
 ## Month timeline
 
-1. Last NYSE trading day, after the close (the run fires at 22:47 Copenhagen time on days
+1. Last NYSE trading day, after the close (the run fires in the cloud at 22:47 Copenhagen time on days
    28-31): compute the signal. If any holding must be sold or trimmed, propose the sells.
    If not, propose the buys straight away.
 2. Days 1-6 of the next month: once the sells have filled, propose the buys from the cash
    actually available. If the sells are still not accepted by day 6, the month is skipped.
 
-A run that misses the month-end (computer off, data stale) catches up on days 1-6 using the
+A run that misses the month-end (Yahoo unreachable, data stale) catches up on days 1-6 using the
 month-end close.
 
 ## Run the tests

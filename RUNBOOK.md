@@ -34,12 +34,16 @@ Pluto calls: an earlier proposal may be waiting, and only the owner can resolve 
 
 ## PLAN / LATE_PLAN (month M, expected month-end date D)
 
-1. **Prices.** In the built-in browser, open `https://query1.finance.yahoo.com/v8/finance/chart/SPY`.
-   Execute the full text of `tools/fetch_prices.js` with the javascript tool, then execute
-   `await window.fetchB('M')`. The result is `SHA256:<hex>` + newline + a JSON payload.
-   Save the first line to `runs/M/A/prices.sha256` and the JSON payload, unchanged, to
-   `runs/M/A/prices.json`. (If the result was saved to a file because it was large, extract
-   the string from that file with a script instead of retyping it.)
+1. **Prices.** In the clone, run
+   ```
+   NODE_USE_ENV_PROXY=1 node tools/fetch_prices_node.mjs M
+   ```
+   It runs `tools/fetch_prices.js` unchanged under Node and itself writes
+   `runs/M/A/prices.sha256` and `runs/M/A/prices.json`; do not write or edit those files by hand.
+   It prints the `SHA256:` line and `tickers with data: N of 102`. If it exits non-zero, or Yahoo
+   cannot be reached (HTTP 403 from the network proxy, or no tickers with data), retry once
+   after 60 seconds, then STOP. A few missing tickers are not a reason to stop here: `run.py plan`
+   decides whether the data is complete enough.
 2. **Pluto.** Portfolio id is in `strategy/config.json`. Save each output verbatim, in whatever
    form the tool returned it (readable text or JSON; `run.py` accepts both):
    - `get_accounts` -> `runs/M/A/accounts.txt`

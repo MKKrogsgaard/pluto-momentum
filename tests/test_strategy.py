@@ -249,6 +249,58 @@ window.fetchB('2026-11').then(s => process.stdout.write(s));
 
 
 
+@pytest.mark.skipif(subprocess.run(["which", "node"], capture_output=True).returncode != 0, reason="node not installed")
+def test_cloud_runner_writes_exactly_what_fetch_script_returns(tmp_path):
+    """tools/fetch_prices_node.mjs (cloud runs) must run fetch_prices.js unchanged: same payload and
+    hash as the browser path under the same fake Yahoo, written where run.py reads it, and only the
+    User-Agent header added to the requests."""
+    import shutil
+    shutil.copytree(os.path.join(ROOT, "tools"), tmp_path / "tools")
+    fake = r"""
+const days = [];
+for (let t = Date.UTC(2024, 10, 1); t <= Date.UTC(2026, 10, 30); t += 86400000) {
+  const d = new Date(t); if (d.getUTCDay() === 0 || d.getUTCDay() === 6) continue;
+  days.push(t / 1000 + 14.5 * 3600);
+}
+globalThis.__uas = [];
+globalThis.fetch = async (url, opts) => {
+  globalThis.__uas.push((opts && opts.headers && opts.headers['User-Agent']) || null);
+  const adj = days.map((_, i) => 100 + i / 7), close = days.map((_, i) => 2 * (100 + i / 7));
+  return { ok: true, json: async () => ({ chart: { result: [{ meta: { gmtoffset: -18000 }, timestamp: days,
+           indicators: { adjclose: [{ adjclose: adj }], quote: [{ close }] } }] } }) };
+};
+globalThis.setTimeout = (f) => f();
+"""
+    ua_check = "process.on('exit', () => { if (globalThis.__uas.some(u => u !== 'Mozilla/5.0')) process.exitCode = 9; });\n"
+    (tmp_path / "fake.mjs").write_text(fake + ua_check)
+    run = subprocess.run(["node", "--import", str(tmp_path / "fake.mjs"), str(tmp_path / "tools" / "fetch_prices_node.mjs"),
+                          "2026-11"], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stderr
+    A = tmp_path / "runs" / "2026-11" / "A"
+    p = I.load_prices(str(A / "prices.json"), str(A / "prices.sha256"), U, "2026-11")   # hash check passes
+    assert p["rows"]["MSFT"]["d"] == "2026-11-30" and len(p["rows"]) == 102
+    # the same fake data through the plain browser path gives the same payload apart from fetched_utc
+    harness = fake + r"""
+globalThis.window = globalThis;
+eval(require('fs').readFileSync(process.argv[2], 'utf8'));
+window.fetchB('2026-11').then(s => process.stdout.write(s));
+"""
+    (tmp_path / "h.cjs").write_text(harness)
+    out = subprocess.run(["node", str(tmp_path / "h.cjs"), os.path.join(ROOT, "tools", "fetch_prices.js")],
+                         capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr
+    browser = json.loads(out.stdout.split("\n", 1)[1])
+    browser.pop("fetched_utc"); p.pop("fetched_utc")
+    assert p == browser
+    assert subprocess.run(["node", str(tmp_path / "tools" / "fetch_prices_node.mjs"), "2026-13"],
+                          capture_output=True, timeout=60).returncode == 1
+
+
+def test_cloud_runner_is_pinned():
+    import run
+    assert "tools/fetch_prices_node.mjs" in run.CODE_FILES and "tools/fetch_prices.js" in run.CODE_FILES
+
+
 # ------------------------------------------------------------------ 7. Pluto JSON form (scheduled runs receive JSON)
 PJ = os.path.join(FIX, "pluto_json")
 
